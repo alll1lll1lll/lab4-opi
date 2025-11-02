@@ -4,14 +4,14 @@ import com.vladimirugol.model.PointData;
 import com.vladimirugol.model.ResultPointEntity;
 import com.vladimirugol.database.DataService;
 import javax.annotation.PostConstruct;
-import javax.faces.bean.SessionScoped;
+import javax.enterprise.context.SessionScoped;
 import javax.faces.bean.ManagedProperty;
 import javax.faces.bean.ManagedBean;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-@ManagedBean(name = "resultManagerBean", eager = true)
+@ManagedBean(name = "resultManagerBean")
 @SessionScoped
 public class ResultsManagerBean implements Serializable {
 
@@ -20,6 +20,9 @@ public class ResultsManagerBean implements Serializable {
 
     @ManagedProperty(value = "#{formPointBean}")
     private FormPointBean formPointBean;
+
+    @ManagedProperty(value = "#{sliderBean}")
+    private SliderBean sliderBean;
 
     private List<ResultPointEntity> results;
 
@@ -39,26 +42,19 @@ public class ResultsManagerBean implements Serializable {
     }
 
     public List<ResultPointEntity> getResults() {
-        return results;
+        return dataService.get();
     }
 
     public void setDataService(DataService dataService) {
         this.dataService = dataService;
     }
 
-    public DataService getDataService() {
-        return dataService;
-    }
-
-    public FormPointBean getFormPointBean() {
-        return formPointBean;
-    }
-
     public void setFormPointBean(FormPointBean formPointBean) {
         this.formPointBean = formPointBean;
     }
 
-    public void setResults(List<ResultPointEntity> results) {
-        this.results = results;
+    public void setSliderBean(SliderBean sliderBean) {
+        this.sliderBean = sliderBean;
     }
+
 }

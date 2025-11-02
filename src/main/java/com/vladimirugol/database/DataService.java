@@ -4,7 +4,7 @@ import com.vladimirugol.checkPoint.HitChecker;
 import com.vladimirugol.model.PointData;
 import com.vladimirugol.model.ResultPointEntity;
 
-import javax.faces.bean.ApplicationScoped;
+import javax.enterprise.context.ApplicationScoped;
 import javax.faces.bean.ManagedBean;
 import javax.naming.InitialContext;
 import javax.persistence.EntityManager;
@@ -14,7 +14,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-@ManagedBean(name = "dataService", eager = true)
+@ManagedBean(name = "dataService")
 @ApplicationScoped
 public class DataService {
 
