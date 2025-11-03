@@ -46,7 +46,7 @@
                         </ui:repeat>
                     </div>
                     <div class="center-aligner" style="margin-top: 15px;">
-                        <p:commandButton value="Send"
+                        <p:commandButton value="Send" styleClass="variant-btn"
                                          action="#{resultManagerBean.addNewResult()}"
                                          update=":resultsTable @form"
                                          oncomplete="drawGraph()"
@@ -57,12 +57,12 @@
         </div>
 
         <div class="grid-item">
-            <h:panelGroup id="resultsTable">
+            <h:panelGroup id="resultsTable" layout="block">
                 <p:dataTable value="#{resultManagerBean.results}" var="dot"
-                             scrollable="true" scrollHeight="800px"
+                             scrollable="true" scrollHeight="900"
                              styleClass="centered-table">
 
-                    <p:column headerText="X">
+                <p:column headerText="X">
                         <h:outputText value="#{dot.x}">
                         </h:outputText>
                     </p:column>

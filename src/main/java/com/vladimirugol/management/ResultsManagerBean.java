@@ -42,7 +42,7 @@ public class ResultsManagerBean implements Serializable {
     }
 
     public List<ResultPointEntity> getResults() {
-        return dataService.get();
+        return results;
     }
 
     public void setDataService(DataService dataService) {
