@@ -41,18 +41,29 @@ hr {
 
 .grid-layout {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: 1fr 1fr;
     gap: 2rem;
     padding: 2rem;
-    max-width: 1400px;
+    max-width: 1600px;
     margin: 0 auto;
+    align-items: start;
 }
 
 .grid-item {
     background: white;
     padding: 1.5rem;
     border-radius: 8px;
+    max-width: 100%;
 }
+
+.schedule-item {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 100%;
+    max-width: 500px;
+    margin-top: 2rem;
+}
+
 
 .shadowed-box {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);

@@ -3,6 +3,12 @@ services:
   wildfly:
     build:
       context: .
+      #from .env
+      args:
+        - DATABASE_URL=${DATABASE_URL}
+        - DB_USERNAME=${DB_USERNAME}
+        - DB_PASSWORD=${DB_PASSWORD}
+        - WAR_PATH=${WAR_PATH}
     container_name: web3
     ports:
       - "8080:8080"
@@ -18,6 +24,7 @@ services:
     environment:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     ports:
       - "5432:5432"
     volumes:

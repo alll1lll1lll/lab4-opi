@@ -128,13 +128,32 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function syncXValue() {
+        const xInput = document.getElementById('mainForm:x-input');
+        const xHidden = document.getElementById('mainForm:x-hidden');
+        if (xInput && xHidden) {
+            xHidden.value = xInput.value;
+        }
+    }
+
     function handleCanvasClick(event) {
         const R = getCurrentR();
         if (R === null) {
             return;
         }
         let pos = getCursorPosition(canvas, event);
-        document.getElementById('mainForm:x-hidden').value = pos.x;
+        const xHidden = document.getElementById('mainForm:x-hidden');
+        const xInput = document.getElementById('mainForm:x-input');
+        const xOutput = document.getElementById('mainForm:output');
+        if (xHidden) {
+            xHidden.value = pos.x;
+        }
+        if (xInput) {
+            xInput.value = pos.x;
+        }
+        if (xOutput) {
+            xOutput.textContent = 'X: ' + pos.x;
+        }
         document.getElementById('mainForm:y-input').value = pos.y;
         const sendButton = document.querySelector('#mainForm button[type="submit"]');
         if (sendButton) {

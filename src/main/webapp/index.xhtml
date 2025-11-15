@@ -7,7 +7,7 @@
 <h:head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <h:outputStylesheet library="static" name="css/start.css"/>
+    <h:outputStylesheet library="static" name="css/index.css"/>
     <h:outputStylesheet library="static" name="css/main.css"/>
     <title>Web3</title>
 </h:head>
@@ -24,12 +24,16 @@
                         <h:inputHidden id="x-input" value="#{sliderBean.x}"/>
                         <p:slider for="x-input" display="output" style="width: 100px;" minValue="-5.0" maxValue="5.0"
                                   step="1"
-                                  displayTemplate="X: {value}"/>
+                                  displayTemplate="X: {value}"
+                                  process="@this x-input"
+                                  update="x-hidden x-input"
+                                  onSlideEnd="syncXValue()"
+                        />
                     </div>
                     <div class="input" id="y">
                         <p:inputText id="y-input" placeholder="Y (-5 ... 5)"
                                      value="#{formPointBean.y}" required="true"
-                                     requiredMessage="Please write Y-value">
+                                     validatorMessage="Y must be in [-5, 5]">
                             <f:validateDoubleRange minimum="-5" maximum="5"/>
                         </p:inputText>
                         <h:message for="y-input" style="color: red; display: block;"/>
@@ -38,7 +42,7 @@
                     <div class="input" id="r">
                         <h:outputText id="r-display" value="R: #{formPointBean.r}"/>
                         <h:inputHidden id="r-hidden" value="#{formPointBean.r}"/>
-                        <ui:repeat value="#{[-3,-2,-1,0,1,2,3,4,5]}" var="val">
+                        <ui:repeat value="#{[1,1.5,2,2.5,3]}" var="val">
                             <p:commandLink value="#{val}" action="#{formPointBean.setR(val)}"
                                            update=":mainForm:r-display :mainForm:r-hidden"
                                            oncomplete="drawGraph()"
@@ -59,7 +63,7 @@
         <div class="grid-item">
             <h:panelGroup id="resultsTable" layout="block">
                 <p:dataTable value="#{resultManagerBean.results}" var="dot"
-                             scrollable="true" scrollHeight="900"
+                             scrollable="true" scrollHeight="950"
                              styleClass="centered-table">
 
                 <p:column headerText="X">
@@ -85,6 +89,35 @@
                     </p:column>
                 </p:dataTable>
             </h:panelGroup>
+        </div>
+        <div class="schedule-item">
+            <h:form id="schedulerForm">
+                <fieldset class="shadowed-box">
+                    <div class="input">
+                        <p:inputText id="email-input" placeholder="your email"
+                                     value="#{resultManagerBean.userEmail}" required="true">
+                            <f:validateRegex pattern="^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"/>
+                        </p:inputText>
+                        <h:message for="email-input" style="color: red;"/>
+                    </div>
+
+                    <div class="input">
+                        <h:outputText value="Send report in hours: "/>
+                        <p:spinner id="interval-hours-input" value="#{resultManagerBean.intervalHours}" min="0" max="24"/>
+                    </div>
+                    <div class="input">
+                        <h:outputText value="Send report in minutes: "/>
+                        <p:spinner id="interval-min-input" value="#{resultManagerBean.intervalMin}" min="0" max="59"/>
+                    </div>
+
+                    <div class="center-aligner" style="margin-top: 15px;">
+                        <p:commandButton value="Schedule"
+                                         action="#{resultManagerBean.scheduleStatisticsReport}"
+                                         process="@this email-input interval-hours-input interval-min-input"
+                                         update="@form"/>
+                    </div>
+                </fieldset>
+            </h:form>
         </div>
     </main>
     <h:outputScript library="static" name="js/graph.js"/>

@@ -1,6 +1,24 @@
-FROM quay.io/wildfly/wildfly
+FROM quay.io/wildfly/wildfly:26.0.0.Final
 
+ARG DATABASE_URL
+ARG DB_USERNAME
+ARG DB_PASSWORD
+ARG WAR_PATH
+
+ENV DATABASE_URL=${DATABASE_URL}
+ENV DB_USERNAME=${DB_USERNAME}
+ENV DB_PASSWORD=${DB_PASSWORD}
+
+ADD customization /opt/jboss/wildfly/customization/
 COPY modules/ /opt/jboss/wildfly/modules/
+
+USER root
+
+RUN chmod +x /opt/jboss/wildfly/customization/execute.sh
+
+USER jboss
+
+RUN /opt/jboss/wildfly/customization/execute.sh
 
 COPY ${WAR_PATH} /opt/jboss/wildfly/standalone/deployments/
 

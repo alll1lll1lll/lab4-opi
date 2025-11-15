@@ -4,18 +4,16 @@ import com.vladimirugol.checkPoint.HitChecker;
 import com.vladimirugol.model.PointData;
 import com.vladimirugol.model.ResultPointEntity;
 
-import javax.enterprise.context.ApplicationScoped;
-import javax.faces.bean.ManagedBean;
-import javax.naming.InitialContext;
+import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.transaction.UserTransaction;
+import javax.persistence.TypedQuery;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-@ManagedBean(name = "dataService")
-@ApplicationScoped
+@Stateless
 public class DataService {
 
     @PersistenceContext(unitName = "se.ifmo.web3")
@@ -24,40 +22,38 @@ public class DataService {
     private static final DateTimeFormatter DTF = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     public ResultPointEntity processData(PointData req) {
-        UserTransaction utx = null;
-        try {
-            utx = (UserTransaction) new InitialContext().lookup("java:comp/UserTransaction");
-            utx.begin();
+        long startTime = System.nanoTime();
 
-            long startTime = System.nanoTime();
-            boolean isHit = HitChecker.checkHit(req);
-            String currentTime = LocalTime.now().format(DTF);
-            ResultPointEntity resultPoint = new ResultPointEntity(
-                    req.getX(),
-                    req.getY(),
-                    req.getR(),
-                    isHit,
-                    currentTime,
-                    System.nanoTime() - startTime
-            );
-            em.persist(resultPoint);
+        boolean isHit = HitChecker.checkHit(req);
+        String currentTime = LocalTime.now().format(DTF);
 
-            utx.commit();
-            return resultPoint;
+        ResultPointEntity result = new ResultPointEntity(
+                req.getX(),
+                req.getY(),
+                req.getR(),
+                isHit,
+                currentTime,
+                System.nanoTime() - startTime
+        );
 
-        } catch (Exception e) {
-            if (utx != null) {
-                try {
-                    utx.rollback();
-                } catch (Exception rollbackEx) {
-                    rollbackEx.printStackTrace();
-                }
-            }
-            throw new RuntimeException("Transaction failed", e);
-        }
+        em.persist(result);
+        return result;
     }
 
     public List<ResultPointEntity> get() {
-        return em.createQuery("SELECT d FROM ResultPointEntity d", ResultPointEntity.class).getResultList();
+        return em.createQuery(
+                "SELECT r FROM ResultPointEntity r ORDER BY r.id DESC",
+                ResultPointEntity.class
+        ).getResultList();
+    }
+
+    public List<ResultPointEntity> getForInterval(int hours, int minutes) {
+        LocalDateTime startTime = LocalDateTime.now().minusHours(hours).minusMinutes(minutes);
+        TypedQuery<ResultPointEntity> query = em.createQuery(
+                "SELECT r FROM ResultPointEntity r WHERE r.creationTimestamp >= :startTime ORDER BY r.id DESC",
+                ResultPointEntity.class
+        );
+        query.setParameter("startTime", startTime);
+        return query.getResultList();
     }
 }
