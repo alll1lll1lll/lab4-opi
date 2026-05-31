@@ -1,9 +1,11 @@
 package com.vladimirugol.database;
 
 import com.vladimirugol.checkPoint.HitChecker;
+import com.vladimirugol.mbean.MBeanRegistrationService;
 import com.vladimirugol.model.PointData;
 import com.vladimirugol.model.ResultPointEntity;
 
+import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -19,6 +21,9 @@ public class DataService {
     @PersistenceContext(unitName = "se.ifmo.web3")
     private EntityManager em;
 
+    @EJB
+    private MBeanRegistrationService mbeanService;
+
     private static final DateTimeFormatter DTF = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     public ResultPointEntity processData(PointData req) {
@@ -26,6 +31,11 @@ public class DataService {
 
         boolean isHit = HitChecker.checkHit(req);
         String currentTime = LocalTime.now().format(DTF);
+
+        if (mbeanService != null) {
+            mbeanService.getClickInterval().recordClick();
+            mbeanService.getPointStats().recordPoint(isHit);
+        }
 
         ResultPointEntity result = new ResultPointEntity(
                 req.getX(),
@@ -44,7 +54,7 @@ public class DataService {
         return em.createQuery(
                 "SELECT r FROM ResultPointEntity r ORDER BY r.id DESC",
                 ResultPointEntity.class
-        ).getResultList();
+        ).setMaxResults(100).getResultList();
     }
 
     public List<ResultPointEntity> getForInterval(int hours, int minutes) {

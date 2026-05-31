@@ -1,3 +1,4 @@
+wildfly-26.1.0.Final/
 .env
 vdska_deploy.sh
 persistence.xml
@@ -8,8 +9,6 @@ node_modules
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
-wildfly-26.1.0.Final/
-wildfly-26.1.0.Final.zip
 ### IntelliJ IDEA ###
 .idea
 .idea/modules.xml

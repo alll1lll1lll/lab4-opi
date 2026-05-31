@@ -64,7 +64,9 @@
             <h:panelGroup id="resultsTable" layout="block">
                 <p:dataTable value="#{resultManagerBean.results}" var="dot"
                              scrollable="true" scrollHeight="950"
-                             styleClass="centered-table">
+                             styleClass="centered-table"
+                             rows="10" paginator="true"
+                             paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}">
 
                 <p:column headerText="X">
                         <h:outputText value="#{dot.x}">
